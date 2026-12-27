@@ -1,0 +1,9 @@
+# Settings for the "new issue" page. Forms next to this file appear as choices.
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/OWNER/REPOSITORY/discussions
+    about: Questions and ideas are welcome in Discussions, not in issues.
+  - name: Report a security problem
+    url: https://example.com/security
+    about: Please do not open a public issue for a security problem. Follow the link for the private way to report it.

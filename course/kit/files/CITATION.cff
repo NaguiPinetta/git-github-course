@@ -1,0 +1,13 @@
+# A minimal CITATION.cff. Put it in the root of the repository.
+# Replace every value below with your own; the names and the address are made up.
+cff-version: 1.2.0
+message: "If you use this project, please cite it using these metadata."
+title: "Example project"
+authors:
+  - family-names: Example
+    given-names: Sam
+# Optional, but useful:
+version: 1.0.0
+date-released: 2026-01-31
+license: MIT
+repository-code: "https://github.com/example-org/example-project"

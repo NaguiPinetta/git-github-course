@@ -1,0 +1,34 @@
+# Publishes a static site with GitHub Pages. Lesson 14.5.
+# One-time setting first: the repository's Settings, Pages, Source: "GitHub Actions".
+# CHANGE: set "path" to the folder that holds index.html. Check each action's page for its current major version.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write      # lets the job publish the site
+  id-token: write   # lets GitHub confirm the deploy really comes from this workflow
+
+# one deploy at a time; never cancel a deploy half way
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site   # CHANGE
+      - id: deployment
+        uses: actions/deploy-pages@v4

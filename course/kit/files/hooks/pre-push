@@ -1,0 +1,28 @@
+#!/bin/sh
+# pre-push: refuses a direct push to main or master, then runs the tests if the project has them.
+# Git passes the remote name and URL as arguments, and one line per ref on standard input:
+#   <local ref> <local sha> <remote ref> <remote sha>
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# Skip it in an emergency:    git push --no-verify
+
+# [FILL IN: the branches nobody pushes to directly]
+PROTECTED="refs/heads/main refs/heads/master"
+
+# [FILL IN: the command that runs our tests, or leave empty for none]
+TEST_SCRIPT="./scripts/test.sh"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  for p in $PROTECTED; do
+    if [ "$remote_ref" = "$p" ]; then
+      echo "pre-push: no direct pushes to ${p#refs/heads/}. Push a branch and open a pull request." >&2
+      exit 1
+    fi
+  done
+done
+
+if [ -n "$TEST_SCRIPT" ] && [ -x "$TEST_SCRIPT" ]; then
+  echo "pre-push: running $TEST_SCRIPT"
+  "$TEST_SCRIPT" || { echo "pre-push: the tests failed, nothing was pushed." >&2; exit 1; }
+fi
+
+exit 0

@@ -1,0 +1,21 @@
+# CODEOWNERS: who must review which files. Copy to .github/CODEOWNERS in your repository.
+# Replace @example-org/... with your organization and teams (or @username).
+# Owners need write access to the repository, and teams must be visible.
+# The LAST matching line wins for a file; it is not added to earlier lines.
+# So put the broad rule first and the narrow rules after it.
+
+# Default owner for everything not matched below
+*                  @example-org/team-name
+
+# Documentation
+/docs/             @example-org/docs-team
+
+# Application code (two owners: write both on the same line)
+/src/              @example-org/team-name @example-org/web-team
+*.css              @example-org/web-team
+
+# Automation, deployment and CI: tighter control
+/.github/          @example-org/team-name
+/scripts/          @example-org/team-name
+
+# The /.github/ line above also protects this file.

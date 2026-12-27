@@ -1,0 +1,5 @@
+bug	d73a4a	Something is broken or behaves wrongly
+enhancement	a2eeef	A new feature or an improvement
+documentation	0075ca	Docs are missing, wrong or unclear
+needs-triage	fbca04	Not yet looked at by a maintainer
+blocked	b60205	Waiting on something outside this issue

@@ -1,0 +1,60 @@
+name: Bug report
+description: Something does not work as it should
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please search the open issues first, in case it is already known.
+        Do not paste passwords, tokens or personal data here: issues can be read by everyone who can see the repository.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you did, what you expected and what you saw instead.
+      placeholder: "I clicked Save and expected a message, but the page stayed blank."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that make the problem happen, starting from a fresh start.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How much does it get in the way?
+      options:
+        - Annoying, but there is a workaround
+        - Blocks my work
+        - Data is wrong or lost
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release number, or the output of git rev-parse --short HEAD.
+      placeholder: "for example 1.4.2 or a1b2c3d"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or screenshots
+      description: Paste text between triple backticks, or drag in a screenshot. Remove any secrets first.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues and did not find this one.
+          required: true
+        - label: I removed passwords, tokens and personal data from this report.
+          required: true

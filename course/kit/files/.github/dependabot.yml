@@ -1,0 +1,26 @@
+# Dependabot version updates. Copy this file to .github/dependabot.yml (the file name is fixed).
+# It opens a pull request when an action in .github/workflows/ or a package your project uses has a newer version.
+# Guides: course/kit/ci-workflow.md (Module 11) and course/kit/security-baseline.md (Module 14).
+version: 2
+updates:
+  # GitHub Actions: keeps "uses:" lines current, including pinned commit SHAs and their version comments.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Your packages. CHANGE: this example is for npm. Keep it only if a package.json and its lock file are in the
+  # folder named by "directory". For another language change package-ecosystem (pip, maven, gradle, gomod,
+  # cargo, docker, ...), or delete the block. Dependabot reports an error for a folder it cannot find.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5   # stops a flood of pull requests
+    groups:
+      # one pull request for all minor and patch updates instead of one per package
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+      # development-only packages travel together too
+      dev-tools:
+        dependency-type: development

@@ -1,0 +1,33 @@
+#!/bin/sh
+# commit-msg: checks that the subject line follows Conventional Commits:
+#   type(scope): description      for example   feat(menu): add tea prices
+# Git passes the name of the file that holds the message as the first argument.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# Skip it in an emergency:    git commit --no-verify
+
+# [FILL IN: the types our team allows]
+TYPES="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+# [FILL IN: the longest subject we allow, in characters]
+MAX=72
+
+# The subject is the first line that is not a comment (lines that start with # are dropped by Git).
+subject=$(grep -v '^#' "$1" | sed -n '1p')
+
+# Messages that Git writes itself are allowed as they are.
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq "^($TYPES)(\([a-z0-9._/-]+\))?!?: [^ ].*"; then
+  echo "commit-msg: the subject must look like  type(scope): description" >&2
+  echo "  types: $TYPES" >&2
+  echo "  yours: $subject" >&2
+  exit 1
+fi
+
+if [ "${#subject}" -gt "$MAX" ]; then
+  echo "commit-msg: the subject is ${#subject} characters; the limit is $MAX." >&2
+  exit 1
+fi
+
+exit 0

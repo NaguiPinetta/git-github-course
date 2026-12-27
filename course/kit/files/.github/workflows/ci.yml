@@ -1,0 +1,56 @@
+# CI workflow: on every pull request and every push to main, install the dependencies and run the tests
+# on a clean machine. Copy this file to .github/workflows/ci.yml in your repository.
+# Guide: course/kit/ci-workflow.md (Module 11). Change only the lines marked CHANGE.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The token this run gets can only read the repository. Give a job more only if it needs it (Lesson 11.5).
+permissions:
+  contents: read
+
+# A newer run on the same pull request cancels the older one.
+# Pushes to main are never cancelled, so every commit on main gets its own result.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The name of this job is the check you require in the rules for main. If you rename it,
+  # change the rule too, or pull requests will wait for a check that never arrives.
+  test:
+    runs-on: ubuntu-latest   # CHANGE if you must pin a system ("ubuntu-24.04") or run elsewhere
+    timeout-minutes: 15      # CHANGE to about twice your normal run time
+    steps:
+      - uses: actions/checkout@v5
+
+      # CHANGE: this block is for a Node project. Delete it and use one of the blocks below for another language.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22   # CHANGE to the version your project uses
+          cache: npm         # keeps downloaded packages between runs; needs package-lock.json
+      - run: npm ci
+      - run: npm test
+
+      # Python:
+      #   - uses: actions/setup-python@v5
+      #     with:
+      #       python-version: "3.12"     # quote versions: 3.10 would be read as 3.1
+      #       cache: pip
+      #   - run: pip install -r requirements.txt
+      #   - run: python -m pytest
+      #
+      # Any other language: install your tools (a setup-* action, or "run: sudo apt-get install ..."),
+      # then run the same command a developer runs on a laptop (make test, ./gradlew test, go test ./...).
+      #
+      # Optional: keep a report even when the tests fail.
+      #   - uses: actions/upload-artifact@v4
+      #     if: always()
+      #     with:
+      #       name: test-results
+      #       path: results.txt
+      #       retention-days: 7

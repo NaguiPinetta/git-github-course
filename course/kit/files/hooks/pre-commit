@@ -1,0 +1,48 @@
+#!/bin/sh
+# pre-commit: stops a commit that holds a merge-conflict marker, a "do not commit" marker
+# or a very large file. It looks at the staged version of each file (what would be committed).
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# Skip it in an emergency:    git commit --no-verify
+
+# [FILL IN: the biggest file we allow, in kilobytes]
+MAX_KB=1024
+
+# Written in two pieces so this file does not match its own search.
+MARKER="DO NOT"" COMMIT"
+
+fail=0
+
+# Added, copied or modified files, one name per line (deleted files have nothing to check).
+files=$(git diff --cached --name-only --diff-filter=ACM)
+
+# Nothing staged: nothing to check.
+[ -n "$files" ] || exit 0
+
+# The here-document keeps the loop in this shell, so "fail" is still set after it.
+while IFS= read -r f; do
+  # The hooks mention the markers on purpose; do not search them.
+  case "$f" in .githooks/*) continue ;; esac
+
+  # A line that starts with seven < or seven > is a leftover from a merge conflict.
+  if git grep --cached -I -q -E '^(<<<<<<<|>>>>>>>)( |$)' -- ":(literal)$f"; then
+    echo "pre-commit: $f still has a merge conflict marker. Resolve the conflict first." >&2
+    fail=1
+  fi
+
+  # The marker words, for lines you want to keep out of a commit.
+  if git grep --cached -I -q -e "$MARKER" -- ":(literal)$f"; then
+    echo "pre-commit: $f contains the words $MARKER. Remove that line or unstage the file." >&2
+    fail=1
+  fi
+
+  # Size of the staged version, in bytes.
+  size=$(git cat-file -s ":$f")
+  if [ "$size" -gt $((MAX_KB * 1024)) ]; then
+    echo "pre-commit: $f is $((size / 1024)) KB, over the limit of $MAX_KB KB." >&2
+    fail=1
+  fi
+done <<EOF2
+$files
+EOF2
+
+exit $fail
