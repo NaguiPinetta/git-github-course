@@ -1,10 +1,12 @@
 // Build-time access to the course. Used only by +page.server.js files (prerendered).
 import { marked } from 'marked';
 import { toCards } from './cards.js';
+import { courseLink } from './links.js';
 import { EXERCISES } from './exercises.js';
 import { parseKeys, applyKeys } from './keys.js';
 import assets from './generated/assets.json';
 
+const REPO = 'git-github-course';
 const files = import.meta.glob('../../../course/**/*.md', { query: '?raw', import: 'default', eager: true });
 const SRC = Object.fromEntries(Object.entries(files).map(([k, v]) => [k.replace('../../../course/', ''), v]));
 const keyFiles = import.meta.glob('../../keys/**/*.md', { query: '?raw', import: 'default', eager: true });
@@ -33,20 +35,14 @@ export function toc() {
 
 export const modules = () => toc().filter((e) => e.mod).map((e) => e.mod);
 
-// relative course links -> "@/learn/<slug>", diagrams -> "@/diagrams/<file>"; the page adds its base path
-function resolve(href, from) {
-	const u = new URL(href, 'https://x/' + from);
-	return decodeURIComponent(u.pathname.slice(1)) + u.hash;
-}
+// relative course links -> a page of the site or a file on GitHub; the page adds its base path to "@/"
 export function html(md, from) {
 	return marked
 		.parse(md)
 		.replace(/(href|src)="([^"]+)"/g, (all, attr, v) => {
 			if (/^(https?:|mailto:|#)/.test(v)) return attr === 'href' ? `href="${v}" target="_blank" rel="noopener"` : all;
-			const r = resolve(v, from);
-			if (/\.gitbook\/assets\/diagrams\//.test(r)) return `${attr}="@/diagrams/${r.split('/').pop()}"`;
-			if (/\.md(#|$)/.test(r)) return `${attr}="@/learn/${r.replace(/\.md/, '')}"`;
-			return all;
+			const to = courseLink(v, from, { repo: REPO, hasPage: (p) => SRC[p] != null });
+			return to.startsWith('@/') ? `${attr}="${to}"` : `${attr}="${to}" target="_blank" rel="noopener"`;
 		});
 }
 
