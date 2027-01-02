@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { allSlugs, page, toc } from '$lib/content.js';
-import { backFor } from '$lib/back.js';
+import { allSlugs, page, toc } from '#lib/content.js';
+import { backFor } from '#lib/back.js';
 
 export const entries = () => allSlugs().map((slug) => ({ slug }));
 
